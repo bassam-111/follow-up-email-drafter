@@ -103,3 +103,21 @@ def test_internal_notes_never_appear_in_draft(tmp_path, capsys):
                            "--output", str(out_path)]) == 0
     assert secret not in capsys.readouterr().out
     assert secret not in out_path.read_text(encoding="utf-8")
+
+
+def test_bad_as_of_and_negative_due_within_are_usage_errors():
+    import pytest
+    with pytest.raises(SystemExit):
+        follow_up.main(["--as-of", "bogus"])
+    with pytest.raises(SystemExit):
+        follow_up.main(["--due-within", "-1"])
+
+
+def test_malformed_row_date_is_error_not_traceback(tmp_path, capsys):
+    csv_path = tmp_path / "bad.csv"
+    csv_path.write_text(
+        "id,contact_name,contact_email,company,topic,last_contact_date,due_date,status,notes\n"
+        "1,Ben,ben@example.com,Globex,Invoice,not-a-date,2026-10-20,open,INTERNAL\n",
+        encoding="utf-8")
+    assert follow_up.main(["--input", str(csv_path), "--as-of", "2026-10-27"]) == 1
+    assert "INTERNAL" not in capsys.readouterr().out

@@ -57,7 +57,7 @@ def load_followups(path):
 
 def classify(row, as_of, due_within):
     """Return 'overdue', 'due-soon', 'upcoming', or 'skip' for a row."""
-    if row["status"].strip().lower() in {"done", "completed", "cancelled"}:
+    if (row.get("status") or "").strip().lower() in {"done", "completed", "cancelled"}:
         return "skip"
     due = parse_date(row["due_date"], "due_date", row["id"])
     if due < as_of:
@@ -69,11 +69,14 @@ def classify(row, as_of, due_within):
 
 def draft_email(row, category, as_of):
     """Build a subject line and body for one follow-up row."""
-    name = row["contact_name"].strip()
-    company = row["company"].strip()
-    topic = row["topic"].strip()
-    last = row["last_contact_date"].strip()
-    due = row["due_date"].strip()
+    name = (row.get("contact_name") or "").strip()
+    company = (row.get("company") or "").strip()
+    topic = (row.get("topic") or "").strip()
+    last = (row.get("last_contact_date") or "").strip()
+    due = (row.get("due_date") or "").strip()
+    # Validate dates so a malformed row fails clearly, not in a draft.
+    parse_date(last, "last_contact_date", row.get("id"))
+    parse_date(due, "due_date", row.get("id"))
     # row["notes"] is internal only and must never appear in a draft.
 
     if category == "overdue":
@@ -96,7 +99,7 @@ def draft_email(row, category, as_of):
         )
 
     lines = [
-        f"To: {row['contact_email'].strip()}",
+        f"To: {(row.get('contact_email') or '').strip()}",
         f"Subject: Follow-up: {topic}" + (f" — {company}" if company else ""),
         "",
         f"Hi {name.split()[0] if name else 'there'},",
@@ -127,7 +130,12 @@ def main(argv=None):
                         help="Days ahead that count as due soon (default: 3)")
     args = parser.parse_args(argv)
 
-    as_of = date.fromisoformat(args.as_of) if args.as_of else date.today()
+    try:
+        as_of = date.fromisoformat(args.as_of) if args.as_of else date.today()
+    except ValueError:
+        parser.error(f"invalid --as-of date {args.as_of!r} (expected YYYY-MM-DD)")
+    if args.due_within < 0:
+        parser.error("--due-within must be 0 or more")
 
     try:
         rows = load_followups(args.input)
@@ -138,17 +146,27 @@ def main(argv=None):
     drafts = []
     skipped = []
     for row in rows:
-        category = classify(row, as_of, args.due_within)
+        if not any((v or "").strip() for v in row.values()):
+            continue  # skip blank lines
+        try:
+            category = classify(row, as_of, args.due_within)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
         if category == "skip":
             skipped.append((row["id"], "already closed"))
             continue
         if category == "upcoming":
             skipped.append((row["id"], "not due yet"))
             continue
-        if not row["contact_email"].strip():
+        if not (row.get("contact_email") or "").strip():
             skipped.append((row["id"], "no email address — draft not made"))
             continue
-        drafts.append((row["id"], category, draft_email(row, category, as_of)))
+        try:
+            drafts.append((row["id"], category, draft_email(row, category, as_of)))
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
 
     overdue = sum(1 for _, c, _ in drafts if c == "overdue")
     due_soon = len(drafts) - overdue

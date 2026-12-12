@@ -25,7 +25,7 @@ operations follow-ups and vendor coordination.
 Requires Python 3.10+ only — no external packages to install.
 
 ```bash
-python3 follow_up.py --as-of 2026-10-27 --output drafts.md
+python3 follow_up.py --as-of 2026-12-12 --output drafts.md
 ```
 
 Options:
@@ -37,13 +37,15 @@ Options:
 
 ## Sample data
 
-`followups.csv` includes 5 sample rows covering every case: one overdue,
-one due soon, one upcoming, one already closed, and one with no email address.
+`followups.csv` includes 5 sample rows covering every case as of
+2026-12-12: one overdue, one due soon, one upcoming, one already
+closed, and one with no email address. The dates are fixed, so use
+`--as-of 2026-12-12` to reproduce that mix on a later date.
 
 ## Sample output
 
 ```
-# Follow-up drafts — as of 2026-10-27
+# Follow-up drafts — as of 2026-12-12
 
 1 overdue, 1 due soon, 3 skipped (closed, not due yet, or no email).
 
@@ -55,7 +57,7 @@ Subject: Follow-up: Delivery schedule confirmation — Northwind Traders
 Hi Ayesha,
 
 I hope you are well. I am following up on Delivery schedule confirmation,
-which we last discussed on 2026-10-15.
+which we last discussed on 2026-11-30.
 I wanted to check whether there is an update, or anything you need from
 my side to move it forward.
 ...
@@ -64,10 +66,10 @@ Summary: 1 overdue, 1 due soon, 3 skipped.
 
 ## Test result
 
-Tested 2026-10-27 with:
+Tested with (sample dates refreshed 2026-12-12):
 
 ```bash
-python3 follow_up.py --as-of 2026-10-27 --output drafts.md
+python3 follow_up.py --as-of 2026-12-12 --output drafts.md
 ```
 
 Exit code 0. Output: 1 overdue draft, 1 due-soon draft, 3 skipped
