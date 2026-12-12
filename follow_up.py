@@ -17,6 +17,8 @@ CSV columns (header row required):
 Dates use ISO format (YYYY-MM-DD). Rows with status "done" or
 "completed" are skipped. Rows without an email address are reported
 and skipped instead of producing a broken draft.
+
+The ``notes`` column is internal only: it is never copied into a draft.
 """
 
 import argparse
@@ -72,7 +74,7 @@ def draft_email(row, category, as_of):
     topic = row["topic"].strip()
     last = row["last_contact_date"].strip()
     due = row["due_date"].strip()
-    notes = row["notes"].strip()
+    # row["notes"] is internal only and must never appear in a draft.
 
     if category == "overdue":
         opener = (
@@ -102,8 +104,6 @@ def draft_email(row, category, as_of):
         opener,
         ask,
     ]
-    if notes:
-        lines += ["", f"Context: {notes}"]
     lines += [
         "",
         "Thanks for your time, and please let me know a good time "

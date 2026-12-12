@@ -12,11 +12,12 @@ operations follow-ups and vendor coordination.
 ## What it does
 
 - Reads `followups.csv`: contact, company, topic, last contact date, due date, status, notes
+  (notes are internal only and are never copied into a draft)
 - Classifies each row as **overdue**, **due soon** (within 3 days by default),
   **upcoming**, or **closed**
 - Skips closed rows, rows not due yet, and rows with no email address — and says why
 - Generates a subject line and a short, polite follow-up body for each draft,
-  referencing the topic, last contact date, and notes
+  referencing the topic and last contact date (never the internal notes)
 - Prints drafts to the terminal and, with `--output`, saves them as Markdown
 
 ## How to run
@@ -57,8 +58,6 @@ I hope you are well. I am following up on Delivery schedule confirmation,
 which we last discussed on 2026-10-15.
 I wanted to check whether there is an update, or anything you need from
 my side to move it forward.
-
-Context: Waiting on final delivery slots
 ...
 Summary: 1 overdue, 1 due soon, 3 skipped.
 ```
@@ -80,3 +79,16 @@ with 2 drafts.
 Python (standard library only), CSV handling, CLI design — all within
 the resume's stated skills. No external services, no claimed expertise
 beyond that.
+
+## Tests
+
+Runtime is standard-library only; pytest is needed only to run the tests:
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
