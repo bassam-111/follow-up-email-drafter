@@ -35,3 +35,9 @@ Best regards,
 Bassam Zafar
 
 ---
+
+## Skipped
+
+- Row 3: not due yet
+- Row 4: already closed
+- Row 5: no email address — draft not made

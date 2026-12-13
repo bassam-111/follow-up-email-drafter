@@ -181,6 +181,11 @@ def main(argv=None):
     for row_id, category, draft in drafts:
         output_lines += [f"## Draft {row_id} ({category})", "", draft, "", "---", ""]
 
+    if skipped:
+        output_lines += ["## Skipped", ""]
+        output_lines += [f"- Row {row_id}: {reason}" for row_id, reason in skipped]
+        output_lines.append("")
+
     text = "\n".join(output_lines)
     print(text)
 

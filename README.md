@@ -15,7 +15,8 @@ operations follow-ups and vendor coordination.
   (notes are internal only and are never copied into a draft)
 - Classifies each row as **overdue**, **due soon** (within 3 days by default),
   **upcoming**, or **closed**
-- Skips closed rows, rows not due yet, and rows with no email address — and says why
+- Skips closed rows, rows not due yet, and rows with no email address — and
+  lists each skipped row with its reason in a "Skipped" section
 - Generates a subject line and a short, polite follow-up body for each draft,
   referencing the topic and last contact date (never the internal notes)
 - Prints drafts to the terminal and, with `--output`, saves them as Markdown
@@ -61,6 +62,12 @@ which we last discussed on 2026-11-30.
 I wanted to check whether there is an update, or anything you need from
 my side to move it forward.
 ...
+## Skipped
+
+- Row 3: not due yet
+- Row 4: already closed
+- Row 5: no email address — draft not made
+
 Summary: 1 overdue, 1 due soon, 3 skipped.
 ```
 
@@ -90,6 +97,9 @@ Runtime is standard-library only; pytest is needed only to run the tests:
 pip install -r requirements.txt
 python -m pytest -q
 ```
+
+GitHub Actions runs the tests on Python 3.10–3.13 for every push to `main`
+and every pull request (see `.github/workflows/tests.yml`).
 
 ## License
 

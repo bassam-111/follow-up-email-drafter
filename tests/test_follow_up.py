@@ -77,6 +77,36 @@ def test_main_skips_closed_upcoming_and_no_email_and_writes_output(tmp_path, cap
     assert "ben@example.com" not in written
 
 
+def test_skip_reasons_are_listed_in_output(tmp_path, capsys):
+    csv_path = tmp_path / "followups.csv"
+    csv_path.write_text(
+        HEADER
+        + "2,Ben Lee,ben@example.com,Globex,Invoice,2026-10-15,2026-10-20,done,\n"
+        + "3,Cid Ray,cid@example.com,Initech,Plan,2026-10-15,2026-12-01,open,\n"
+        + "4,Dee Fox,,Umbrella,Quote,2026-10-15,2026-10-20,open,\n",
+        encoding="utf-8")
+    out_path = tmp_path / "drafts.md"
+    assert follow_up.main(["--input", str(csv_path), "--as-of", "2026-10-27",
+                           "--output", str(out_path)]) == 0
+    stdout = capsys.readouterr().out
+    written = out_path.read_text(encoding="utf-8")
+    for text in (stdout, written):
+        assert "## Skipped" in text
+        assert "- Row 2: already closed" in text
+        assert "- Row 3: not due yet" in text
+        assert "- Row 4: no email address — draft not made" in text
+
+
+def test_no_skipped_section_when_nothing_skipped(tmp_path, capsys):
+    csv_path = tmp_path / "followups.csv"
+    csv_path.write_text(
+        HEADER
+        + "1,Ayesha Khan,ayesha@example.com,Northwind,Slots,2026-10-15,2026-10-20,open,\n",
+        encoding="utf-8")
+    assert follow_up.main(["--input", str(csv_path), "--as-of", "2026-10-27"]) == 0
+    assert "## Skipped" not in capsys.readouterr().out
+
+
 def test_main_missing_columns_returns_error(tmp_path, capsys):
     csv_path = tmp_path / "bad.csv"
     csv_path.write_text("id,topic\n1,Slots\n", encoding="utf-8")
