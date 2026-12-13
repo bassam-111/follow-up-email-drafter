@@ -1,0 +1,10 @@
+Subject: Quick check-in: $topic — $company
+
+Hi $first_name,
+
+Just a quick note on $topic, which is $days_text (due $due_date).
+We last spoke about it on $last_contact_date. Is there anything you
+need from me to keep it on track?
+
+Thanks,
+$sender

@@ -15,11 +15,17 @@ operations follow-ups and vendor coordination.
   (notes are internal only and are never copied into a draft)
 - Classifies each row as **overdue**, **due soon** (within 3 days by default),
   **upcoming**, or **closed**
-- Skips closed rows, rows not due yet, and rows with no email address — and
-  lists each skipped row with its reason in a "Skipped" section
+- Skips closed rows, rows not due yet, rows with a missing or invalid email
+  address, and rows excluded by a filter — and lists each skipped row with
+  its reason in a "Skipped" section
 - Generates a subject line and a short, polite follow-up body for each draft,
   referencing the topic and last contact date (never the internal notes)
-- Prints drafts to the terminal and, with `--output`, saves them as Markdown
+- Shows how late or how close each item is ("Overdue by 3 days", "Due in 2 days")
+- Puts the most urgent drafts first (earliest due date at the top)
+- Optionally switches to firmer "second follow-up" wording for items that
+  are badly overdue
+- Prints drafts to the terminal and, with `--output`, saves them as Markdown;
+  with `--eml-dir`, also saves each one as an unsent `.eml` draft
 
 ## How to run
 
@@ -33,8 +39,42 @@ Options:
 
 - `--input followups.csv` — a different CSV file
 - `--output drafts.md` — also write drafts to a Markdown file
+- `--eml-dir drafts/` — also write one `.eml` file per draft (see below)
 - `--as-of YYYY-MM-DD` — reference date (defaults to today)
 - `--due-within 3` — how many days ahead counts as "due soon"
+- `--sender "Your Name"` — name to sign drafts with. Falls back to the
+  `FOLLOWUP_SENDER` environment variable, then to "Bassam Zafar"
+- `--escalate-after 7` — once a row is this many days overdue, use firmer
+  "Second follow-up" wording (off by default)
+- `--template templates/friendly.txt` — use your own wording (see below)
+- `--only overdue` or `--only due-soon` — draft just one category
+- `--company "Northwind Traders"` — draft only rows for one company
+  (case-insensitive)
+
+### Opening drafts in your mail client
+
+`--eml-dir DIR` writes `draft-<id>.eml` files marked `X-Unsent: 1`.
+Outlook and Thunderbird open these as editable drafts, so you can review
+and send them from your normal mailbox. The tool itself still never sends
+anything.
+
+### Custom templates
+
+A template is a text file. The first line must be `Subject: ...`, then a
+blank line, then the body. Placeholders use `$name` or `${name}` (write
+`$$` for a literal dollar sign):
+
+`$first_name`, `$contact_name`, `$company`, `$topic`, `$last_contact_date`,
+`$due_date`, `$category` (`overdue`, `due-soon` or `escalated`), `$days`,
+`$days_text` (e.g. "overdue by 3 days"), `$sender`
+
+Internal `notes` are deliberately **not** available, and an unknown
+placeholder is reported as an error before any draft is made. See
+[templates/friendly.txt](templates/friendly.txt) for an example:
+
+```bash
+python3 follow_up.py --template templates/friendly.txt --sender "Your Name"
+```
 
 ## Sample data
 
@@ -48,9 +88,11 @@ closed, and one with no email address. The dates are fixed, so use
 ```
 # Follow-up drafts — as of 2026-12-12
 
-1 overdue, 1 due soon, 3 skipped (closed, not due yet, or no email).
+1 overdue, 1 due soon, 3 skipped (see Skipped below).
 
 ## Draft 1 (overdue)
+
+_Overdue by 3 days_
 
 To: ayesha@example.com
 Subject: Follow-up: Delivery schedule confirmation — Northwind Traders
