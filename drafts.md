@@ -1,4 +1,4 @@
-# Follow-up drafts — as of 2026-12-12
+# Follow-up drafts — as of 2027-01-16
 
 1 overdue, 1 due soon, 3 skipped (see Skipped below).
 
@@ -11,7 +11,7 @@ Subject: Follow-up: Delivery schedule confirmation — Northwind Traders
 
 Hi Ayesha,
 
-I hope you are well. I am following up on Delivery schedule confirmation, which we last discussed on 2026-11-30.
+I hope you are well. I am following up on Delivery schedule confirmation, which we last discussed on 2027-01-04.
 I wanted to check whether there is an update, or anything you need from my side to move it forward.
 
 Thanks for your time, and please let me know a good time to reconnect if that helps.
@@ -30,7 +30,7 @@ Subject: Follow-up: Vendor quote for upcoming events — Harbor Logistics
 
 Hi Omar,
 
-I hope you are well. I am checking in ahead of 2026-12-14 (in 2 days) on Vendor quote for upcoming events, which we last discussed on 2026-12-05.
+I hope you are well. I am checking in ahead of 2027-01-18 (in 2 days) on Vendor quote for upcoming events, which we last discussed on 2027-01-09.
 Could you let me know if the current timeline still works, or if anything has changed on your side?
 
 Thanks for your time, and please let me know a good time to reconnect if that helps.
